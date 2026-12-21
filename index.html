@@ -69,13 +69,16 @@ h1{font-size:clamp(44px,14.2vw,104px);font-stretch:118%;font-weight:900;line-hei
 .none{padding:34px 0;color:var(--mute);text-align:center}
 /* gate */
 .gatewrap{position:relative;margin-top:10px}
-.lock{max-height:330px;overflow:hidden;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.lock{height:660px;overflow:hidden;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 .gate{position:absolute;inset:18px 0 auto;margin:0 auto;width:min(420px,100%);background:var(--room);color:#f4f3e4;border-radius:16px;padding:24px 22px 22px;box-shadow:0 20px 44px #14261d55}
 .gate h2{font-size:27px;font-weight:850;font-stretch:108%;line-height:1.05;letter-spacing:-.02em}
 .gate p{color:#cbd4c0;margin:8px 0 16px}
 .b{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:15px;font-weight:750;font-size:17px;cursor:pointer}
 .b1{background:var(--brass);color:#241700}.b2{background:#ffffff14;color:#f4f3e4;margin-top:9px}.b2:disabled{opacity:.45;cursor:not-allowed}
 .b2.rdy{background:var(--brass);color:#241700}.b1.did{background:#ffffff14;color:#f4f3e4}
+.st{border-top:1px solid #ffffff22;padding-top:15px;margin-top:15px}.st>b{display:block;font-size:17px;margin-bottom:10px}.off{opacity:.45}.off a{pointer-events:none}
+.gate input{width:100%;margin-top:9px;background:#0a1a13;border:1.5px solid #ffffff2e;border-radius:10px;padding:14px;font-size:16px;color:#f4f3e4}.gate input::placeholder{color:#93a394}
+.msg{min-height:22px;margin-top:10px;font-size:15px;color:#ffb7a3}
 footer{padding:44px 0 56px;color:var(--mute);font-size:15px}
 footer h2{color:var(--ink);font-size:21px;font-weight:800;margin-bottom:8px}
 footer p{max-width:62ch;margin-bottom:10px}
@@ -87,7 +90,7 @@ footer p{max-width:62ch;margin-bottom:10px}
 <header class="room"><div class="w">
   <a class="me" href="https://x.com/Tajudeen" target="_blank" rel="noopener"><img src="assets/pfp.jpg" alt=""><b>@Tajudeen</b></a>
   <div class="hero">
-    <div><h1>Money<br>Vault</h1><p class="sub" >Sites that pay people online. Pick your skill and see who pays, how much, and which countries can join.</p></div>
+    <div><h1>Money<br>Vault</h1><p class="sub" >203 sites that pay people online. Pick your skill and see who pays, how much, and which countries can join.</p></div>
     <div class="vault" id="v" aria-hidden="true">
       <div class="rim"></div>
       <div class="in"><b id="n"></b><span>sites that pay</span></div>
@@ -112,9 +115,15 @@ footer p{max-width:62ch;margin-bottom:10px}
   <div class="list" id="list"></div>
   <div class="gatewrap" id="gw" hidden>
     <div class="lock" aria-hidden="true"><div class="list" id="ghost"></div></div>
-    <section class="gate"><h2 id="gh"></h2><p>Follow @Tajudeen on X, then come back here and open the rest. It's free.</p>
-      <a class="b b1" id="fol" href="https://x.com/intent/follow?screen_name=Tajudeen" target="_blank" rel="noopener">Follow @Tajudeen</a>
-      <button class="b b2" id="un" disabled>I followed, open the vault</button></section>
+    <section class="gate" id="gate"><h2 id="gh"></h2>
+      <p>Two quick steps and it all opens. It's free.</p>
+      <div class="st"><b>1. Follow @Tajudeen</b>
+        <a class="b b1" id="fol" href="https://x.com/intent/follow?screen_name=Tajudeen" target="_blank" rel="noopener">Follow @Tajudeen</a></div>
+      <form class="st off" id="s2" novalidate><b>2. Paste a link to any of my posts</b>
+        <a class="b b2" id="prof" href="https://x.com/Tajudeen" target="_blank" rel="noopener">Open my profile and copy one</a>
+        <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/Tajudeen/status/..." aria-label="Post link" disabled>
+        <button class="b b2" id="un" type="submit" disabled>Open the vault</button>
+        <div class="msg" id="msg" role="status"></div></form></section>
   </div>
 </main>
 
@@ -128,7 +137,7 @@ footer p{max-width:62ch;margin-bottom:10px}
 <script src="data.js"></script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},K='mv_open';
+var $=function(i){return document.getElementById(i)},K='mv_open2';
 var S={g:function(){try{return localStorage.getItem(K)}catch(e){}},s:function(){try{localStorage.setItem(K,'1')}catch(e){}}};
 var CAT={all:'All',writing:'Writing',testing:'Testing apps',design:'Design',video:'Video',ai:'AI tasks',voice:'Transcription',freelance:'Freelance',bounty:'Bug bounties',hackathon:'Hackathons'};
 var WH={W:'Worldwide',M:'100+ countries',L:'Some countries only',V:'Check your country'};
@@ -141,23 +150,28 @@ function card(x,g){return '<a class="s" '+(g?'tabindex="-1"':'href="'+e(x.u)+'" 
 function draw(){
   var t=q.toLowerCase().trim();
   var m=SITES.filter(function(x){return(cat==='all'||x.c===cat)&&(!ww||x.o==='W'||x.o==='M')&&(!t||(x.n+' '+x.d+' '+CAT[x.c]+' '+x.t).toLowerCase().indexOf(t)>-1)});
-  var vis=open?m:m.filter(function(x){return x.f}),hid=m.length-vis.length;
+  var vis=open?m:[],hid=m.length-vis.length;
   $('list').innerHTML=vis.map(function(x){return card(x)}).join('')||(m.length?'':'<p class="none">Nothing matches that. Try another word or turn off Worldwide.</p>');
-  $('count').innerHTML='<b>'+m.length+(m.length===1?' site':' sites')+'</b>'+(hid?', '+vis.length+' open now':'');
+  $('count').innerHTML='<b>'+m.length+(m.length===1?' site':' sites')+'</b>'+(hid?' inside, locked':'');
   $('gw').hidden=!hid;
-  if(hid){$('gh').textContent=hid+' more '+(hid===1?'site is':'sites are')+' locked';
-    var f={n:'Locked site',d:'Open the vault to see it',p:'Pay inside',o:'V',t:'',h:''};$('ghost').innerHTML=[f,f,f].map(function(x){return card(x,1)}).join('')}
+  if(hid){$('gh').textContent='Unlock all '+SITES.length+' sites';
+    var f={n:'Locked site',d:'Open the vault to see it',p:'Pay inside',o:'V',t:'',h:''};$('ghost').innerHTML=[f,f,f,f,f,f].map(function(x){return card(x,1)}).join('')}
 }
 function top(){var y=document.querySelector('main').getBoundingClientRect().top+scrollY-document.querySelector('.ctl').offsetHeight;if(scrollY>y)scrollTo(0,y)}
 $('chips').addEventListener('click',function(v){var c=v.target.getAttribute('data-c');if(!c)return;cat=c;[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===v.target)});draw();top()});
 $('ww').addEventListener('click',function(){ww=!ww;this.setAttribute('aria-pressed',ww);draw();top()});
 $('q').addEventListener('input',function(){q=this.value;draw();top()});
-var f=0;function arm(){if(f){$('un').disabled=false;$('un').classList.add('rdy')}}
+var f=0;function arm(){if(!f)return;$('s2').classList.remove('off');$('link').disabled=false;$('un').disabled=false;$('un').classList.add('rdy')}
 $('fol').addEventListener('click',function(){f=1;this.classList.add('did');setTimeout(arm,3000)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)arm()});
-$('un').addEventListener('click',function(){open=true;S.s();draw()});
+$('s2').addEventListener('submit',function(v){v.preventDefault();if(!f)return;
+  var t=$('link').value.trim(),m=t.match(/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/(\w+)\/status\/\d{5,}/i);
+  if(!m){$('msg').textContent=t?'That is not a link to an X post. Open a post, tap Share, then Copy link.':'Paste a post link first.';return}
+  if(m[1].toLowerCase()!=='tajudeen'){$('msg').textContent='That link is not from @Tajudeen. Copy one from my profile.';return}
+  open=true;S.s();draw();scrollTo({top:0,behavior:'smooth'});setTimeout(door,600)});
+function door(){$('v').classList.add('turn');setTimeout(function(){$('v').classList.add('open')},950)}
 draw();
-setTimeout(function(){$('v').classList.add('turn')},350);setTimeout(function(){$('v').classList.add('open')},1300);
+if(open)setTimeout(door,350);
 })();
 </script>
 </body>

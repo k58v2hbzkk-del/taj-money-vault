@@ -1,4 +1,4 @@
-/* n name, h host, u link, c skill, d what you do, p pay, o W worldwide / M 100+ countries / L limited / V check, t note, f open without unlock */
+/* n name, h host, u link, c skill, d what you do, p pay, o W worldwide / M 100+ countries / L limited / V check, t note, f near the top */
 var SITES=[
 {"n": "Upwork", "h": "upwork.com", "u": "https://upwork.com", "c": "freelance", "d": "Every freelance skill", "p": "You set the rate", "o": "M", "t": "180+ countries. Applying uses paid Connects.", "f": 1},
 {"n": "Smashing Magazine", "h": "smashingmagazine.com", "u": "https://smashingmagazine.com", "c": "writing", "d": "Web design and front-end articles", "p": "Fee on publication", "o": "V", "t": "", "f": 1},
